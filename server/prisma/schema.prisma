@@ -1,0 +1,94 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  displayName  String
+  createdAt    DateTime      @default(now())
+  quizzes      Quiz[]
+  hostedSessions QuizSession[]
+  participations Participant[]
+}
+
+model Quiz {
+  id                     String        @id @default(cuid())
+  ownerId                String
+  owner                  User          @relation(fields: [ownerId], references: [id])
+  title                  String
+  description            String?
+  defaultTimePerQuestion Int           @default(15)
+  createdAt              DateTime      @default(now())
+  questions              Question[]
+  sessions               QuizSession[]
+}
+
+model Question {
+  id           String        @id @default(cuid())
+  quizId       String
+  quiz         Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  type         String        @default("TEXT")
+  choiceType   String        @default("SINGLE")
+  prompt       String
+  imageUrl     String?
+  timeLimitSec Int?
+  points       Int           @default(1000)
+  order        Int           @default(0)
+  options      AnswerOption[]
+}
+
+model AnswerOption {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  label      String?
+  imageUrl   String?
+  isCorrect  Boolean  @default(false)
+  order      Int      @default(0)
+}
+
+model QuizSession {
+  id                 String        @id @default(cuid())
+  quizId             String
+  quiz               Quiz          @relation(fields: [quizId], references: [id])
+  hostId             String
+  host               User          @relation(fields: [hostId], references: [id])
+  roomCode           String        @unique
+  status             String        @default("LOBBY")
+  currentQuestionIdx Int           @default(-1)
+  createdAt          DateTime      @default(now())
+  participants       Participant[]
+  responses          Response[]
+}
+
+model Participant {
+  id         String       @id @default(cuid())
+  sessionId  String
+  session    QuizSession  @relation(fields: [sessionId], references: [id])
+  userId     String
+  user       User         @relation(fields: [userId], references: [id])
+  nickname   String
+  joinedAt   DateTime     @default(now())
+  responses  Response[]
+}
+
+model Response {
+  id                String      @id @default(cuid())
+  sessionId         String
+  session           QuizSession @relation(fields: [sessionId], references: [id])
+  participantId     String
+  participant       Participant @relation(fields: [participantId], references: [id])
+  questionId        String
+  selectedOptionIds String      @default("[]")
+  isCorrect         Boolean?
+  pointsAwarded     Int         @default(0)
+  responseTimeMs    Int?
+  answeredAt        DateTime?
+}
