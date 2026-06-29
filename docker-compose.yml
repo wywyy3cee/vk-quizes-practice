@@ -1,0 +1,24 @@
+services:
+  server:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: file:./prisma/data.db
+      JWT_SECRET: change-me-before-deploy
+      PORT: 3001
+      CLIENT_URL: http://localhost
+    volumes:
+      - db_data:/app/prisma
+      - uploads_data:/app/uploads
+
+  client:
+    build: ./client
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+
+volumes:
+  db_data:
+  uploads_data:

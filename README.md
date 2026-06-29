@@ -48,7 +48,7 @@
 ```mermaid
 flowchart TD
     Browser["Браузер (React)"]
- 
+
     subgraph Server["Node.js сервер"]
         Express["Express REST API"]
         SocketIO["Socket.io"]
@@ -56,15 +56,15 @@ flowchart TD
 (in-memory)"]
         Scoring["scoring.ts"]
     end
- 
+
     subgraph DB["База данных"]
         Prisma["Prisma ORM"]
         SQLite["SQLite"]
     end
- 
+
     Browser -- "HTTP/REST (Axios)" --> Express
     Browser -- "WebSocket" --> SocketIO
- 
+
     Express --> Prisma
     SocketIO --> LiveSessions
     SocketIO --> Scoring
@@ -162,6 +162,14 @@ cd server
 npx prisma db push     # создать таблицы из schema.prisma
 npm run db:seed        # заполнить тестовыми данными (опционально)
 ```
+
+### Docker (рекомендуется)
+
+```bash
+docker compose up --build
+```
+
+Приложение будет доступно на `http://localhost`. Данные базы данных и загруженные изображения сохраняются в Docker volumes между перезапусками.
 
 ### Запуск в режиме разработки
 
