@@ -6,6 +6,7 @@ import QuizList from './pages/QuizList';
 import QuizEditor from './pages/QuizEditor';
 import JoinSession from './pages/JoinSession';
 import PlaySession from './pages/PlaySession';
+import Profile from './pages/Profile';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/join/:code" element={<ProtectedRoute><JoinSession /></ProtectedRoute>} />
       <Route path="/play/:id" element={<ProtectedRoute><PlaySession /></ProtectedRoute>} />
       <Route path="/" element={<ProtectedRoute><QuizList /></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/quiz/new" element={<ProtectedRoute><QuizEditor /></ProtectedRoute>} />
       <Route path="/quiz/:id" element={<ProtectedRoute><QuizEditor /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />

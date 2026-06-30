@@ -64,7 +64,18 @@ export default function QuizList() {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-sm text-text-secondary hidden sm:block">{user?.displayName}</span>
+            <button
+              onClick={() => navigate('/profile')}
+              className="flex items-center gap-2 text-sm text-text-secondary hover:text-text transition-colors"
+              title="Профиль"
+            >
+              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
+                <span className="text-xs font-bold text-primary">
+                  {user?.displayName?.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2)}
+                </span>
+              </div>
+              <span className="hidden sm:block">{user?.displayName}</span>
+            </button>
             <button onClick={logout} className="text-sm text-text-secondary hover:text-error transition-colors">Выйти</button>
           </div>
         </div>
